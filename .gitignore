@@ -1,0 +1,18 @@
+# Local databases, uploads, and runtime data
+/data/*
+!/data/.htaccess
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+/app/config.local.php
+
+# Editor and dependency artifacts
+.DS_Store
+.vscode/
+node_modules/
