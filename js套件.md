@@ -65,7 +65,7 @@ return {
 };
 ```
 
-`context` 提供 `package`、`command`、`args`、`params` 和 `description`。有 `inputs` 設定的指令會把欄位值編碼至 `args`，並解析成 `context.params` 物件；例如上方網址欄位可用 `context.params.url` 取得。沒有欄位設定的舊指令仍可直接使用 `context.args`。可用的輸出方法：
+`context` 提供 `package`、`command`、`args`、`params` 和 `description`。有 `inputs` 設定的指令會把欄位值編碼為 URL query 字串放入 `args`，例如 `url=https%3A%2F%2Fexample.com%2Fwatch%3Fa%3D1%26b%3D2`。sandbox 使用 `URLSearchParams` 還原欄位，因此可以用 `context.params.url` 取得原始網址 `https://example.com/watch?a=1&b=2`。沒有欄位設定的舊指令仍可直接使用 `context.args`。可用的輸出方法：
 
 | 方法 | 用途與限制 |
 | --- | --- |

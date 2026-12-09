@@ -5,6 +5,13 @@ Book.Store = (() => {
   const appIcon = p => p.icon || ({productivity:'🗂️',writing:'✍️',visual:'🎨',media:'▶️',other:'🧩'}[p.category]||'🧩');
   const catName = id => categories.find(x=>x[0]===id)?.[1] || '其他';
   const owners = list => [...new Map(list.map(p=>[String(p.owner_id),p])).values()];
+  const timestamp = value => {
+    const raw=String(value??'').trim();
+    if(!raw||raw==='內建')return null;
+    const normalized=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(raw)?raw.replace(' ','T')+'Z':raw;
+    const time=Date.parse(normalized);
+    return Number.isFinite(time)?time:null;
+  };
 
   async function insertPackage(p, cmd, insert) {
     if (!insert) return toast('目前頁面不支援插入應用');
@@ -79,8 +86,9 @@ Book.Store = (() => {
       content.querySelectorAll('[data-upload]').forEach(b=>b.onclick=uploadForm);
       content.querySelectorAll('[data-manage]').forEach(b=>b.onclick=manage);
       content.querySelectorAll('[data-owner-card]').forEach(b=>b.onclick=()=>{developer=b.dataset.ownerCard;active='developers';render()});
-      content.querySelectorAll('[data-search-input]').forEach(el=>el.oninput=()=>{searchText=el.value;const results=content.querySelector('[data-search-results]');if(results){results.innerHTML=cards(search());bind()}});
+      content.querySelectorAll('[data-search-input]').forEach(el=>el.oninput=()=>{searchText=el.value;const global=dialog.querySelector('[data-global-search]');if(global)global.value=searchText;updateSearchResults()});
     }
+    const updateSearchResults=()=>{const results=content.querySelector('[data-search-results]');if(results){results.innerHTML=cards(search());bind()}};
     function heading(kicker,title,sub=''){return `<div class="store-page-heading"><div><span class="store-kicker">${kicker}</span><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div>${active!=='upload'?`<button class="btn store-upload-cta" data-page="upload">${mi('add')}上傳應用</button>`:''}</div>`}
     function render(){
       dialog.querySelectorAll('.store-rail [data-page]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.page===active)));
@@ -97,7 +105,7 @@ Book.Store = (() => {
       }else if(active==='upload'){
         content.innerHTML=`${heading('創作者工具','上傳應用','把你建立的 JavaScript 工具分享給工作區。')}<section class="store-upload-panel"><span class="store-upload-icon">${mi('deployed_code')}</span><h2>讓你的工具出現在應用商店</h2><p>設定名稱、圖示、指令和參數表，再加入 JavaScript 程式碼。未驗證開發者的應用，使用者執行前會先確認。</p><button class="btn pri" data-upload>${mi('add')}建立新應用</button><button class="btn" data-manage>${mi('settings')}管理我的應用</button></section>`;
       }else{
-        const lists=active==='latest'?[...packages].sort((a,b)=>(Date.parse(b.updated_at)||0)-(Date.parse(a.updated_at)||0)):active==='hot'?[...packages].sort((a,b)=>(Number(b.usage_count)||0)-(Number(a.usage_count)||0)):[...packages].sort((a,b)=>(Number(b.owner_id)===0?1:0)-(Number(a.owner_id)===0?1:0));
+        const lists=active==='latest'?[...packages].map((p,index)=>({p,index,time:timestamp(p.updated_at)})).sort((a,b)=>{if(a.time!==null&&b.time!==null&&a.time!==b.time)return b.time-a.time;if(a.time!==null)return-1;if(b.time!==null)return 1;return a.index-b.index}).map(x=>x.p):active==='hot'?[...packages].sort((a,b)=>(Number(b.usage_count)||0)-(Number(a.usage_count)||0)):[...packages].sort((a,b)=>(Number(b.owner_id)===0?1:0)-(Number(a.owner_id)===0?1:0));
         const title=active==='latest'?['剛剛上架','最新應用','看看創作者最近發布的工具。']:active==='hot'?['大家正在用','熱門應用','依使用次數排列的社群熱門工具。']:['為你的工作加點工具','精選推薦','插入實用應用，讓文件與白板更好用。'];
         content.innerHTML=`${heading(title[0],title[1],title[2])}<section class="store-hero"><div><span>BOOK APP STORE</span><h2>把想法變成可用工具</h2><p>從文件、繪圖到影音，挑選適合你的應用。</p><button class="btn store-hero-button" data-page="all">探索所有應用 ${mi('arrow_forward')}</button></div><div class="store-hero-art"><span>✦</span><span>▤</span><span>◈</span></div></section><div class="store-section-head"><h2>${active==='latest'?'最近上架':active==='hot'?'熱門應用':'推薦給你'}</h2><button data-page="all">查看全部 ${mi('arrow_forward')}</button></div>${cards(lists.slice(0,12))}`;
       }
@@ -107,7 +115,9 @@ Book.Store = (() => {
       const v=await askDialog({className:'store-editor-dialog',title:'建立商店應用',message:'設定應用資訊、指令和輸入欄位。未驗證開發者的程式會在執行前詢問使用者。',fields:[{name:'name',label:'應用 ID（英文小寫）',placeholder:'my-tool'},{name:'title',label:'顯示名稱'},{name:'icon',label:'應用圖示',required:false,value:'🧩',placeholder:'例如：🧊、🖼️、📊'},{name:'category',label:'工具類型',type:'select',value:'productivity',options:categories.slice(1).map(([value,label])=>({value,label}))},{name:'description',label:'應用說明',required:false,placeholder:'簡單描述應用功能'},{name:'preview',label:'預覽內容',type:'textarea',required:false,rows:3,placeholder:'填入創作者提供的預覽文字'},{name:'commands',label:'指令表 JSON',type:'textarea',rows:7,maxlength:6000,value:'[{"id":"run","label":"執行工具","description":"工具功能","inputs":[{"id":"url","label":"網址","type":"text","example":"https://example.com"}]}]'},{name:'source',label:'JavaScript 程式碼',type:'textarea',rows:14,maxlength:100000,value:'return { render(api, context) {\n  api.text(context.params.url || context.args || "Hello");\n} };'}],submit:'上傳應用'});
       if(!v)return;try{await api('plugins','save',v);toast('應用已上傳');dialog.close()}catch(e){toast(e.message)}
     }
-    dialog.querySelector('[data-global-search]').oninput=e=>{if(active==='search'){searchText=e.target.value;render();const box=content.querySelector('[data-search-input]');box?.focus();box?.setSelectionRange(searchText.length,searchText.length)}};
+    const globalSearch=dialog.querySelector('[data-global-search]');
+    globalSearch.oninput=e=>{searchText=e.target.value;if(active==='search'){const box=content.querySelector('[data-search-input]');if(box)box.value=searchText;updateSearchResults()}};
+    globalSearch.onkeydown=e=>{if(e.key==='Enter'){searchText=e.target.value;active='search';render();const box=content.querySelector('[data-search-input]');box?.focus();box?.setSelectionRange(searchText.length,searchText.length)}};
     render();dialog.showModal();
   }
 

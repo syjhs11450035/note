@@ -42,41 +42,6 @@ Book.types.doc={icon:'📝',label:'文件',async open(g,el){const ro=g.role==='v
     $('#cmt').querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const ok=await askDialog({title:'刪除註解',message:'刪除後無法復原。',submit:'刪除',danger:true});if(!ok)return;try{await api('comments','delete',{id:b.dataset.d});
       c().command(({tr,state})=>{state.doc.descendants((n,p)=>n.marks.forEach(m=>{if(m.type.name==='comment'&&m.attrs.cid==b.dataset.d)tr.removeMark(p,p+n.nodeSize,m)}));return true}).run();cmts()}catch(x){toast(x.message)}})}
   if(g.node.id)cmts().catch(x=>toast(x.message));
-  function shareHref(path){
-    if(typeof path!=='string'||!/^\/\d+\/[a-zA-Z0-9_-]{4,24}\/?$/.test(path))throw new Error('分享連結格式無效，請重新建立');
-    const basePath=new URL(document.baseURI).pathname;
-    const base=basePath.endsWith('/')?basePath:`${basePath}/`;
-    return new URL(base+path.replace(/^\/+/,''),location.origin).href;
-  }
-  function showShareLink(url){
-    const dialog=document.createElement('dialog');dialog.className='app-dialog share-result-dialog';
-    dialog.innerHTML=`<div class="share-result"><header><div><span class="share-result-mark">✓</span><div><span class="store-kicker">分享連結已準備好</span><h2>複製連結並分享</h2></div></div><button type="button" class="icon-btn" data-close aria-label="關閉">×</button></header><p>收件者可依此文件的分享權限檢視內容；附件不會公開。</p><label class="share-link-field"><span>分享網址</span><input type="text" value="${esc(url)}" readonly data-share-url></label><div class="share-copy-status" role="status" aria-live="polite" data-copy-status>按下「複製連結」即可複製；也可以選取網址手動複製。</div><footer><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">開啟連結</a><button type="button" class="btn pri" data-copy-link>${mi('content_copy')}複製連結</button></footer></div>`;
-    document.body.append(dialog);
-    const input=dialog.querySelector('[data-share-url]'),status=dialog.querySelector('[data-copy-status]');
-    const close=()=>dialog.close();dialog.querySelector('[data-close]').onclick=close;
-    dialog.addEventListener('close',()=>dialog.remove());
-    dialog.querySelector('[data-copy-link]').onclick=async()=>{
-      let copied=false;
-      try{if(!navigator.clipboard?.writeText)throw new Error('Clipboard API unavailable');await navigator.clipboard.writeText(url);copied=true}catch{}
-      if(!copied){input.focus();input.select();try{copied=document.execCommand('copy')}catch{copied=false}}
-      if(copied){status.textContent='已複製到剪貼簿';toast('分享連結已複製')}
-      else{input.focus();input.select();status.textContent='瀏覽器未允許自動複製，網址已選取；請按 Ctrl+C 或長按複製。';toast('網址已選取，請手動複製')}
-    };
-    dialog.showModal();
-  }
-  async function manageShares(){
-    try{
-      const links=await api('shares','list',null,'&node='+g.node.id);if(!links.length)return toast('目前沒有分享連結');
-      const accessName={members:'工作區成員',selected:'指定帳號',public:'任何持有連結者'};
-      const v=await askDialog({title:'管理分享連結',message:'選擇連結後可複製，或選擇「撤銷連結」將它停用。',fields:[{name:'key',label:'分享連結',type:'select',options:links.map((x,i)=>({value:String(i),label:`/${x.user_id}/${x.code} · ${accessName[x.access]||x.access}`}))}],submit:'顯示連結',secondary:'撤銷連結'});
-      if(!v)return;const item=links[Number(v.key)];if(!item)return;
-      if(v.action==='secondary'){
-        const ok=await askDialog({title:'撤銷分享連結',message:`撤銷 /${item.user_id}/${item.code} 後，持有此連結的人將無法再檢視文件。`,submit:'確認撤銷',danger:true});
-        if(!ok)return;await api('shares','revoke',{code:item.code,owner:item.user_id});toast('分享連結已撤銷');return;
-      }
-      showShareLink(shareHref(`/${item.user_id}/${item.code}`));
-    }catch(x){toast(x.message)}
-  }
   const pluginInsert=async item=>{if(!edit)return toast('請先切換到編輯模式');c().insertContent({type:'pluginCall',attrs:{owner:item.owner,ownerName:item.ownerName,package:item.package,command:item.command,args:item.args,description:item.description}}).run()};
   const pluginStore=(page='recommended',query='')=>Book.Store.open({page,query,insert:pluginInsert,editable:edit});
   const pluginUpload=()=>Book.Store.upload();
@@ -88,7 +53,7 @@ Book.types.doc={icon:'📝',label:'文件',async open(g,el){const ro=g.role==='v
     cut:['剪下',()=>{ed.view.focus();document.execCommand('cut')},'Ctrl+X',1],copy:['複製',()=>{ed.view.focus();document.execCommand('copy')},'Ctrl+C'],sel:['全選',()=>c().selectAll().run(),'Ctrl+A'],clr:['清除格式',()=>c().unsetAllMarks().clearNodes().run(),'',1],
     zin:['放大',()=>zoom(Z+.1)],zout:['縮小',()=>zoom(Z-.1)],z100:['縮放 100%',()=>zoom(1)],cpanel:['顯示／隱藏註解面板',()=>$('.dwrap').classList.toggle('nocm')],
     hide:['隱藏功能區',()=>{const h=$('#hd .hd'),s=h.classList.toggle('slim');$('#hd').querySelectorAll('[data-c=hide]').forEach(b=>{b.setAttribute('aria-pressed',String(s));const i=b.querySelector('.msym');i&&(i.textContent=s?'expand_more':'expand_less')})},'Ctrl+Shift+F'],
-    open:['返回文件清單',()=>{location.hash=`#/w/${g.node.workspace_id}${g.node.parent_id?'/f/'+g.node.parent_id:''}`}],dx:['匯出 Word（.docx）',()=>exportDocx(ed,g.node.name).catch(x=>toast('匯出失敗：'+x.message))],save:['儲存',async()=>{await save.flush();if(st.dataset.state!=='error')toast('已儲存')},'Ctrl+S',1],share:['分享文件',async()=>{const v=await askDialog({title:'分享文件',message:'建立後會顯示分享網址，你可以按「複製連結」再複製。任何持有連結者可免登入閱讀文件；附件不會公開。',fields:[{name:'access',label:'誰可以檢視',type:'select',value:'members',options:[{value:'members',label:'工作區成員（需登入）'},{value:'selected',label:'指定已註冊帳號（需登入）'},{value:'public',label:'任何持有連結者（免登入）'}]},{name:'emails',label:'指定帳號 Email（多個請用逗號或換行分開）',type:'textarea',required:false},{name:'code',label:'自訂短碼（留空則產生 4 碼）',required:false,placeholder:'4–24 個字元'}],submit:'建立分享連結',secondary:'管理既有連結'});if(!v)return;if(v.action==='secondary')return manageShares();try{const j=await api('shares','create',{node:g.node.id,access:v.access,emails:v.emails,code:v.code});showShareLink(shareHref(j.url))}catch(e){toast(e.message)}},'',1],view:['排版檢視',()=>window.open(`api/view.php?id=${g.node.id}&layout=article`)],pview:['列印版',()=>window.open(`api/view.php?id=${g.node.id}&layout=print`)],
+    open:['返回文件清單',()=>{location.hash=`#/w/${g.node.workspace_id}${g.node.parent_id?'/f/'+g.node.parent_id:''}`}],dx:['匯出 Word（.docx）',()=>exportDocx(ed,g.node.name).catch(x=>toast('匯出失敗：'+x.message))],save:['儲存',async()=>{await save.flush();if(st.dataset.state!=='error')toast('已儲存')},'Ctrl+S',1],share:['分享文件',()=>Book.ShareUI.open(g.node),'',1],view:['排版檢視',()=>window.open(`api/view.php?id=${g.node.id}&layout=article`)],pview:['列印版',()=>window.open(`api/view.php?id=${g.node.id}&layout=print`)],
     b:['粗體',()=>c().toggleBold().run(),'Ctrl+B',1],i:['斜體',()=>c().toggleItalic().run(),'Ctrl+I',1],u:['底線',()=>c().toggleUnderline().run(),'Ctrl+U',1],s:['刪除線',()=>c().toggleStrike().run(),'',1],hl:['螢光筆',()=>c().toggleHighlight().run(),'',1],
     p:['內文',()=>c().setParagraph().run(),'',1],h1:['標題 1',()=>c().toggleHeading({level:1}).run(),'',1],h2:['標題 2',()=>c().toggleHeading({level:2}).run(),'',1],h3:['標題 3',()=>c().toggleHeading({level:3}).run(),'',1],
     al:['靠左對齊',()=>c().setTextAlign('left').run(),'',1],ac:['置中對齊',()=>c().setTextAlign('center').run(),'',1],ar:['靠右對齊',()=>c().setTextAlign('right').run(),'',1],aj:['左右對齊',()=>c().setTextAlign('justify').run(),'',1],
