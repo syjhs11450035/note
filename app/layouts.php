@@ -1,0 +1,5 @@
+<?php // 排版由 PHP 輸出；外掛可用 on('layouts',fn) 新增。
+function layouts(){return hook('layouts',[
+ 'article'=>'body{background:#d8d2c0;margin:0;padding:24px 0;font:12pt/1.6 "Microsoft JhengHei","Noto Sans TC",sans-serif;color:#222}.page{width:210mm;max-width:100%;box-sizing:border-box;margin:0 auto;padding:25.4mm;background:#fff;box-shadow:0 1px 4px #0003}h1{line-height:1.35}blockquote{border-left:4px solid #7a3e2b;margin:1rem 0;padding-left:1rem;color:#555}pre{background:#f3f3f3;padding:1rem;overflow:auto}img{max-width:100%}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:.4rem .6rem}',
+ 'plain'=>'body{font:16px/1.6 system-ui,sans-serif;margin:1rem}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:.3rem}',
+ 'print'=>'@page{size:A4;margin:25.4mm}body{font:12pt/1.6 "Microsoft JhengHei","Noto Sans TC",sans-serif;color:#000}a{color:#000}img{max-width:100%}pre{white-space:pre-wrap}table{border-collapse:collapse;width:100%}td,th{border:1px solid #666;padding:.3rem .5rem}']);}
