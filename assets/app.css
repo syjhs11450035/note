@@ -450,33 +450,30 @@ main {
 .plugin-call,
 .plugin-embed {
     display: inline-flex;
-    max-width: min(100%, 560px);
+    max-width: 100%;
     vertical-align: middle;
 }
 
 .plugin-embed {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: .35rem;
-    margin: .25rem .15rem;
-    border: 1px solid var(--line);
-    border-radius: 7px;
-    padding: .4rem;
-    background: var(--card);
+    margin: .25rem 0;
 }
 
-.plugin-embed-label {
-    color: var(--mut);
-    font-size: .78rem;
+.plugin-embed-label,
+.plugin-embed-status,
+.plugin-embed-waiting,
+.plugin-embed-blocked {
+    display: none;
 }
 
 .plugin-frame {
     display: block;
-    width: min(100%, 520px);
+    width: min(100%, 560px);
     height: 72px;
+    max-width: 100%;
     border: 0;
-    border-radius: 4px;
+    border-radius: 6px;
     background: transparent;
+    overflow: hidden;
 }
 
 .ide-sidebar-head { display: flex; align-items: center; justify-content: space-between; }
@@ -1232,14 +1229,9 @@ mark[data-cid] {
     z-index: 100;
     top: 12px;
     right: 12px;
-    width: 250px;
-    max-height: calc(100% - 24px);
-    overflow: auto;
-    padding: .75rem;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--card);
-    box-shadow: 0 4px 14px #0003;
+    width: min(250px, calc(100% - 24px));
+    max-height: min(70vh, calc(100% - 24px));
+    margin: 0;
 }
 
 .dwrap>.desk {
