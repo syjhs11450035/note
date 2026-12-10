@@ -1274,102 +1274,46 @@ mark[data-cid] {
 
 /* 小螢幕 */
 @media (max-width: 700px) {
-    .layout {
+    .layout.sidebar-collapsed {
         grid-template-columns: 1fr;
     }
 
-    .layout>aside {
-        border-right: 0;
-        border-bottom: 1px solid var(--line);
+    .layout.sidebar-collapsed>aside {
+        display: none;
     }
 
-    #main {
-        padding: 1rem .75rem;
-    }
-
-    .desk {
-        padding: 16px 8px;
-    }
-
-    .zoomer {
-        margin-left: 0;
-        margin-right: 0;
+    .sidebar-toggle {
+        display: inline-grid;
     }
 }
 
-@media (max-width: 600px) {
-    #ff {
-        display: none;
+@media print {
+    .dwrap:not(.nocm) {
+        display: block;
     }
 
     .dwrap>#cmt.cmt {
-        top: 8px;
-        right: 8px;
-        width: min(220px, calc(100% - 16px));
-    }
-}
-
-/* 列印 */
-@media print {
-    @page {
-        size: A4;
-        margin: 25.4mm;
-    }
-
-    .top,
-    .layout>aside,
-    .crumb,
-    .hd,
-    #cmt,
-    #st {
         display: none !important;
     }
-
-    .layout {
-        display: block;
-        min-height: 0;
-    }
-
-    #main {
-        width: auto;
-        max-width: none;
-        padding: 0;
-    }
-
-    .dwrap,
-    .desk {
-        display: block;
-        width: auto;
-        min-height: 0;
-        margin: 0;
-        padding: 0;
-        overflow: visible;
-        background: transparent;
-    }
-
-    .zoomer {
-        width: auto !important;
-        height: auto !important;
-        margin: 0;
-    }
-
-    #ed.doc {
-        width: auto;
-        min-height: 0 !important;
-        margin: 0;
-        padding: 0;
-        box-shadow: none;
-        transform: none !important;
-    }
-
-    .pg-spacer {
-        display: none;
-    }
 }
 
-/* Functional area refresh: clearer controls, Google Material Symbols, and a dedicated comments column. */
-.msym {
-    display: inline-flex;
+.minimal-canvas {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    resize: both;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    overflow: hidden;
+}
+
+.ms {
+    display: flex;
     align-items: center;
     justify-content: center;
     flex: none;

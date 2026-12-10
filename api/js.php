@@ -156,6 +156,8 @@ header(
 
             // 通知父頁面更新 iframe 高度
             const size = () => {
+                if (!started) return;
+
                 clearTimeout(timer);
 
                 timer = setTimeout(() => {
