@@ -1,0 +1,5 @@
+Options -Indexes
+RewriteEngine On
+RewriteRule ^(app|data|google)/ - [F]
+RewriteRule ^[0-9]+/[a-zA-Z0-9_-]{4,24}/?$ index.html [L]
+RewriteRule ^js/([0-9]+)/?$ api/js.php?owner=$1 [QSA,L]
