@@ -16,4 +16,4 @@
 - 修正 `/js/{使用者ID}/` 的 Apache 重寫規則並保留 query；載入器支援直接端點與漂亮路由。
 - 外部 JS 擴充只保留單一圓角 iframe，移除外框、標籤與額外狀態欄；iframe 可動態回報並套用實際寬高。
 - 修正 iframe 在套件尚未執行時先以空白小框閃爍的問題；載入完成後才顯示，並保留右下角原生縮放框。
-- 移除 Google Fonts 圖示字型依賴，按鈕與節點列改用內建 Unicode 圖示，離線或外部字型被擋時不再顯示亂碼或英文名稱。
+- 恢復 Google Fonts Material Symbols Rounded 圖示載入，並保留離線或載入失敗時的 Unicode/文字圖示 fallback。
