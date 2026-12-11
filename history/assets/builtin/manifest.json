@@ -1,0 +1,53 @@
+[
+  {
+    "name": "magic-cube",
+    "title": "魔術方塊組合包",
+    "description": "彩色方塊示意圖與打亂公式產生器。",
+    "icon": "🧊",
+    "preview": "可插入 3×3 色塊圖，也能產生一組隨機轉動公式。",
+    "category": "visual",
+    "file": "magic-cube.js",
+    "commands": [
+      {"id": "cube", "label": "魔術方塊", "description": "繪製 3×3 彩色方塊示意圖"},
+      {"id": "scramble", "label": "打亂公式", "description": "產生隨機轉動公式"}
+    ]
+  },
+  {
+    "name": "office-essentials",
+    "title": "辦公必備組合包",
+    "description": "會議紀錄、待辦清單與每日規劃工具。",
+    "icon": "🗂️",
+    "preview": "插入後會建立可直接填寫的會議議程、待辦清單或每日計畫。",
+    "category": "productivity",
+    "file": "office-essentials.js",
+    "commands": [
+      {"id": "meeting", "label": "會議紀錄框架", "description": "提供會議主題、討論與決議欄位"},
+      {"id": "checklist", "label": "待辦清單", "description": "將輸入事項整理成核取清單", "inputs": [{"id": "items", "label": "待辦事項", "type": "text", "example": "事項一, 事項二, 事項三"}]},
+      {"id": "planner", "label": "每日規劃", "description": "產生每日工作規劃卡"}
+    ]
+  },
+  {
+    "name": "external-image",
+    "title": "外部圖片卡片",
+    "description": "從支援的圖片網站載入圖片並顯示替代文字。",
+    "icon": "🖼️",
+    "preview": "插入圖片網址與替代文字欄位；僅接受支援的圖片網站。",
+    "category": "visual",
+    "file": "external-image.js",
+    "commands": [
+      {"id": "image", "label": "外部圖片", "description": "支援 Unsplash、Wikimedia 與 Pexels 圖片主機", "inputs": [{"id": "url", "label": "圖片網址", "type": "text", "example": "https://images.unsplash.com/..."}, {"id": "alt", "label": "替代文字", "type": "text", "example": "圖片內容說明"}]}
+    ]
+  },
+  {
+    "name": "youtube-video",
+    "title": "YouTube 影片卡片",
+    "description": "嵌入 YouTube 影片播放器。",
+    "icon": "▶️",
+    "preview": "插入影片網址欄位，文件中顯示 YouTube 隱私強化播放器。",
+    "category": "media",
+    "file": "youtube-video.js",
+    "commands": [
+      {"id": "video", "label": "YouTube 影片", "description": "貼上 YouTube 網址或 11 碼影片 ID", "inputs": [{"id": "url", "label": "YouTube網址", "type": "text", "example": "https://youtu.be/xxxxxxxxxxx"}]}
+    ]
+  }
+]

@@ -553,7 +553,7 @@ main {
 .store-card-open { display: flex; align-items: center; gap: .7rem; border: 0; padding: 0; background: transparent; color: var(--ink); text-align: left; }
 .store-app-icon { display: grid; flex: 0 0 48px; place-items: center; width: 48px; height: 48px; border: 1px solid color-mix(in srgb,var(--acc),transparent 88%); border-radius: 13px; background: color-mix(in srgb,var(--acc),var(--card) 94%); font-size: 1.55rem; }
 .store-card-title { overflow: hidden; font-size: 1rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
-.store-card-description { display: -webkit-box; min-height: 2.8em; margin: .7rem 0 .55rem; overflow: hidden; color: var(--mut); font-size: .85rem; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.store-card-description { display: -webkit-box; min-height: 2.8em; margin: .7rem 0 .55rem; overflow: hidden; color: var(--mut); font-size: .85rem; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .store-card-meta { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; color: var(--mut); font-size: .72rem; }
 .store-card-meta button { border: 0; padding: 0; background: transparent; color: var(--acc); }
 .store-unverified-tag { border-radius: 99px; padding: 0 .4rem; background: #f5ead0; color: #765723; }
@@ -589,7 +589,7 @@ main {
 .store-author-card { display: flex; align-items: center; gap: .7rem; border: 1px solid var(--line); border-radius: 12px; padding: .8rem; background: var(--card); text-align: left; }
 .store-author-card > span:nth-child(2) { display: grid; flex: 1; }
 .store-author-card small { color: var(--mut); }
-.store-author-avatar { display: grid; flex: 0 0 44px; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--acc), var(--card) 88%); color: var(--acc); font-size: 1.15rem; font-weight: 800; }
+.store-author-avatar { display: grid; flex: 0 0 44px; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb,var(--acc),var(--card) 88%); color: var(--acc); font-size: 1.15rem; font-weight: 800; }
 .store-author-banner { display: flex; align-items: center; gap: 1rem; margin: .5rem 0 1.6rem; border-radius: 14px; padding: 1.3rem; background: var(--bg); }
 .store-author-banner .store-author-avatar { width: 64px; height: 64px; font-size: 1.5rem; }
 .store-author-banner p { margin: .2rem 0 0; }
@@ -1334,7 +1334,13 @@ mark[data-cid] {
 
 .icons-fallback .msym {
     font-family: inherit;
+    font-size: 0;
+}
+
+.icons-fallback .msym::before {
+    content: attr(data-fallback);
     font-size: 1.15rem;
+    line-height: 1;
 }
 
 .layout>aside {
@@ -2011,4 +2017,3 @@ mark[data-cid] {
         display: none !important;
     }
 }
-
